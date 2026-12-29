@@ -1,4 +1,4 @@
-# HEER Beauty Saloon 💇‍♀️
+# HEER Beauty Saloon
 
 **A Flutter-Based Beauty Salon Management Application**
 
