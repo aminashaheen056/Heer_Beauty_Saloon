@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/appointment_model.dart';
 import '../../models/staff_model.dart';
 import '../../services/appointment_repository.dart';
+import '../../services/auth_service.dart';
 import '../../services/staff_repository.dart';
 import '../../theme/heer_theme.dart';
 import '../../utils/formatters.dart';
@@ -94,11 +95,15 @@ class _AppointmentsDetailScreenState extends State<AppointmentsDetailScreen> {
         hint: 'Allergies, preferences...',
       ),
     );
-    if (!ok) return;
+    if (!ok) {
+      c.dispose();
+      return;
+    }
     final res = await AppointmentRepository.instance.updateAppointmentFields(
       a.id,
       {'description': c.text.trim()},
     );
+    c.dispose();
     if (!mounted) return;
     AdminUi.snack(
       context,
@@ -111,8 +116,12 @@ class _AppointmentsDetailScreenState extends State<AppointmentsDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final apptStream = widget.staffOnly
+        ? AppointmentRepository.instance
+            .streamStaffAppointments(staffUid: AuthService.instance.uid)
+        : AppointmentRepository.instance.streamAllAppointments();
     return StreamBuilder<List<AppointmentModel>>(
-      stream: AppointmentRepository.instance.streamAllAppointments(),
+      stream: apptStream,
       builder: (context, apptSnap) {
         final a = (apptSnap.data ?? const [])
                 .where((x) => x.id == widget.appointment.id)

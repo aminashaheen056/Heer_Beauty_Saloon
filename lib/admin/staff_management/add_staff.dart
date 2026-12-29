@@ -34,6 +34,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   late Set<String> _eligibleCategoryIds;
   bool _createLoginAccount = false;
   bool _saving = false;
+  bool _isCurrentUserOwner = false;
 
   bool get _editing => widget.staff != null;
 
@@ -50,6 +51,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     _role = s?.role ?? UserRoles.staff;
     _image = s?.imageUrl ?? '';
     _eligibleCategoryIds = Set<String>.from(s?.eligibleCategoryIds ?? const []);
+    _loadCurrentRole();
+  }
+
+  Future<void> _loadCurrentRole() async {
+    final role = await AuthService.instance.getCurrentUserRole();
+    if (!mounted) return;
+    setState(() => _isCurrentUserOwner = UserRoles.isOwner(role));
   }
 
   @override
@@ -155,11 +163,16 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
               ),
               AdminUi.dropdown<String>(
                 value: _role,
-                items: const [
-                  UserRoles.staff,
-                  UserRoles.admin,
-                  UserRoles.owner,
-                ],
+                items: (_isCurrentUserOwner || _role == UserRoles.owner)
+                    ? const [
+                        UserRoles.staff,
+                        UserRoles.admin,
+                        UserRoles.owner,
+                      ]
+                    : const [
+                        UserRoles.staff,
+                        UserRoles.admin,
+                      ],
                 label: 'Role',
                 icon: Icons.verified_user_outlined,
                 itemLabel: UserRoles.label,

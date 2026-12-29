@@ -771,12 +771,20 @@ class AdminUi {
         ],
       ),
     );
-    if (!ok) return false;
+    if (!ok) {
+      current.dispose();
+      next.dispose();
+      confirm.dispose();
+      return false;
+    }
 
     final res = await AuthService.instance.changePassword(
       currentPassword: current.text,
       newPassword: next.text,
     );
+    current.dispose();
+    next.dispose();
+    confirm.dispose();
     if (!context.mounted) return res.success;
     if (!res.success) {
       snack(context, res.errorMessage ?? 'Could not update password', isError: true);

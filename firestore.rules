@@ -155,7 +155,10 @@ service cloud.firestore {
       allow update: if isSignedIn() && (
         (resource.data.userId == request.auth.uid
           && request.resource.data.userId == resource.data.userId
-          && request.resource.data.paymentStatus == resource.data.paymentStatus)
+          && request.resource.data.paymentStatus == resource.data.paymentStatus
+          && request.resource.data.price == resource.data.price
+          && request.resource.data.paidAmount == resource.data.paidAmount
+          && request.resource.data.appointmentStatus != 'Completed')
         || isOwnerOrAdmin()
         || (isStaff()
           && (resource.data.staffUid == request.auth.uid || resource.data.staffId == request.auth.uid)
@@ -228,7 +231,14 @@ service cloud.firestore {
     // -----------------------------------------------------------------------
     match /notifications/{docId} {
       allow read: if isSignedIn();
-      allow create, delete: if isOwnerOrAdmin();
+      allow create: if isOwnerOrAdmin() || (
+        isStaff()
+          && request.resource.data.audience == 'Individual'
+          && request.resource.data.category == 'Appointment'
+          && request.resource.data.targetUserId is string
+          && request.resource.data.targetUserId.size() > 0
+      );
+      allow delete: if isOwnerOrAdmin();
       allow update: if isOwnerOrAdmin() || (
         isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
       );

@@ -17,6 +17,24 @@ class RolesPermissionsScreen extends StatefulWidget {
 }
 
 class _RolesPermissionsScreenState extends State<RolesPermissionsScreen> {
+  bool _checkingRole = true;
+  bool _isOwner = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _verifyOwnerAccess();
+  }
+
+  Future<void> _verifyOwnerAccess() async {
+    final role = await AuthService.instance.getCurrentUserRole();
+    if (!mounted) return;
+    setState(() {
+      _isOwner = UserRoles.isOwner(role);
+      _checkingRole = false;
+    });
+  }
+
   Future<void> _updateUserRole(
     String uid,
     String email,
@@ -51,6 +69,25 @@ class _RolesPermissionsScreenState extends State<RolesPermissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_checkingRole) {
+      return Scaffold(
+        backgroundColor: AdminColors.cream,
+        appBar: AdminUi.appBar('Roles & Permissions'),
+        body: const Center(
+          child: CircularProgressIndicator(color: AdminColors.blushPink),
+        ),
+      );
+    }
+    if (!_isOwner) {
+      return Scaffold(
+        backgroundColor: AdminColors.cream,
+        appBar: AdminUi.appBar('Roles & Permissions'),
+        body: AdminUi.emptyState(
+          'Owner access is required to manage roles and permissions.',
+          icon: Icons.lock_outline,
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: AdminColors.cream,
       appBar: AdminUi.appBar('Roles & Permissions'),
