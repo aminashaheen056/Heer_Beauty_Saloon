@@ -1,0 +1,31 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "heer-beauty-saloon-13cde",
+          "appId": "1:50976773430:android:39e20d1c632bd8a6590f97",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "heer-beauty-saloon-13cde",
+          "configurations": {
+            "android": "1:50976773430:android:39e20d1c632bd8a6590f97",
+            "ios": "1:50976773430:ios:d86777962a12b526590f97",
+            "macos": "1:50976773430:ios:d86777962a12b526590f97",
+            "web": "1:50976773430:web:9fe27e5150d6959a590f97",
+            "windows": "1:50976773430:web:ad7e63e39b8186be590f97"
+          }
+        }
+      }
+    }
+  }
+}

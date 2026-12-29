@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerOrAdmin() {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in [
+          'owner', 'Owner', 'admin', 'Admin', 'admin/manager', 'Admin/Manager'
+        ];
+    }
+
+    // Authenticated read; only Owner or Admin/Manager can upload/update/delete salon images
+    match /{folder}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwnerOrAdmin()
+        && request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwnerOrAdmin();
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "50976773430",
+    "project_id": "heer-beauty-saloon-13cde",
+    "storage_bucket": "heer-beauty-saloon-13cde.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:50976773430:android:39e20d1c632bd8a6590f97",
+        "android_client_info": {
+          "package_name": "com.example.heer_beauty_saloon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAE5j_9WLUgEqyKZmCHwMjoqpbnEEFr1Tg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
